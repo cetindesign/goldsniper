@@ -1,0 +1,11 @@
+{
+  "name": "goldsniper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "asia": "bun run src/index.ts --session=asia",
+    "us": "bun run src/index.ts --session=us",
+    "now": "bun run src/index.ts --now"
+  }
+}

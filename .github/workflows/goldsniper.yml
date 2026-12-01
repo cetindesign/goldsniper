@@ -1,0 +1,54 @@
+name: Gold Sniper Telegram Briefing
+
+on:
+  schedule:
+    # TSİ 07:30 = UTC 04:30 (Pazartesi-Cuma sabahları)
+    - cron: '30 4 * * 1,2,3,4,5'
+    # TSİ 15:15 = UTC 12:15 (Pazartesi-Cuma ABD açılışı öncesi)
+    - cron: '15 12 * * 1,2,3,4,5'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Seans seçimi (auto, asia, us)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - asia
+          - us
+
+jobs:
+  run-sniper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Run Gold Sniper
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          SESSION="${{ github.event.inputs.session }}"
+          if [ "$SESSION" = "asia" ]; then
+            echo "Manual ASIA/Morning session..."
+            bun run src/index.ts --session=asia
+          elif [ "$SESSION" = "us" ]; then
+            echo "Manual US session..."
+            bun run src/index.ts --session=us
+          else
+            UTC_HOUR=$(date -u +%-H)
+            if [ "$UTC_HOUR" -lt 9 ]; then
+              echo "Executing ASIA/Morning session..."
+              bun run src/index.ts --session=asia
+            else
+              echo "Executing US session..."
+              bun run src/index.ts --session=us
+            fi
+          fi
